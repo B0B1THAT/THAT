@@ -22,19 +22,27 @@ jobs:
           sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
           sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
 
-      - name: Pre-seed Boost 1.71.0 (Fix JFrog Mirror)
+      - name: Pre-seed Legacy Depends Packages
         run: |
           mkdir -p depends/sources
-          echo "Downloading verified Boost 1.71.0 mirror..."
+          echo "Pre-downloading legacy packages from bitcoincore archive..."
+          
+          # Boost 1.71.0
           curl -fSL -A "Mozilla/5.0" -o depends/sources/boost_1_71_0.tar.bz2 "https://archives.boost.io/release/1.71.0/source/boost_1_71_0.tar.bz2" || \
-          curl -fSL -A "Mozilla/5.0" -o depends/sources/boost_1_71_0.tar.bz2 "https://bitcoincore.org/depends-sources/boost_1_71_0.tar.bz2" || \
-          curl -fSL -A "Mozilla/5.0" -o depends/sources/boost_1_71_0.tar.bz2 "https://downloads.sourceforge.net/project/boost/boost/1.71.0/boost_1_71_0.tar.bz2"
-          sha256sum depends/sources/boost_1_71_0.tar.bz2
+          curl -fSL -A "Mozilla/5.0" -o depends/sources/boost_1_71_0.tar.bz2 "https://bitcoincore.org/depends-sources/boost_1_71_0.tar.bz2"
+          
+          # qrencode 3.4.4 (fukuchi mirror fix)
+          curl -fSL -A "Mozilla/5.0" -o depends/sources/qrencode-3.4.4.tar.bz2 "https://bitcoincore.org/depends-sources/qrencode-3.4.4.tar.bz2" || true
+          
+          # Berkeley DB 4.8.30 (Oracle mirror fix)
+          curl -fSL -A "Mozilla/5.0" -o depends/sources/db-4.8.30.NC.tar.gz "https://bitcoincore.org/depends-sources/db-4.8.30.NC.tar.gz" || true
+          
+          ls -la depends/sources/
 
       - name: Build Depends for Windows (x86_64-w64-mingw32)
         run: |
           cd depends
-          make HOST=x86_64-w64-mingw32 -j$(nproc)
+          make HOST=x86_64-w64-mingw32 FALLBACK_DOWNLOAD_PATH="https://bitcoincore.org/depends-sources" -j$(nproc)
 
       - name: Autogen & Configure THAT Core
         run: |
