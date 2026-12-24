@@ -45,7 +45,7 @@ jobs:
       - name: Autogen & Configure THAT Core
         run: |
           ./autogen.sh
-          ./configure --prefix=$(pwd)/depends/x86_64-w64-mingw32 --disable-bench --disable-tests --without-gui
+          ./configure --prefix=$(pwd)/depends/x86_64-w64-mingw32 --disable-shared --enable-static --disable-bench --disable-tests --without-gui
 
       - name: Compile THAT Executables
         run: |
