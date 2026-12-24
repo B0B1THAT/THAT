@@ -54,7 +54,7 @@ static CBlock CreateGenesisBlock(const char* pszTimestamp, const CScript& genesi
  */
 static CBlock CreateGenesisBlock(uint32_t nTime, uint32_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
 {
-    const char* pszTimestamp = "The Times 03/Jan/2018 Bitcoin is name of the game for new generation of firms";
+    const char* pszTimestamp = "Don't be scared - THAT Genesis 2026";
     const CScript genesisOutputScript = CScript() << ParseHex("04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f") << OP_CHECKSIG;
     return CreateGenesisBlock(pszTimestamp, genesisOutputScript, nTime, nNonce, nBits, nVersion, genesisReward);
 }
@@ -173,20 +173,22 @@ public:
          * The message start string is designed to be unlikely to occur in normal data.
          * The characters are rarely used upper ASCII, not valid as UTF-8, and produce
          * a large 32-bit integer with any alignment.
-         */
-        pchMessageStart[0] = 0x52; // R
-        pchMessageStart[1] = 0x41; // A
-        pchMessageStart[2] = 0x56; // V
-        pchMessageStart[3] = 0x4e; // N
-        nDefaultPort = 8767;
-        nPruneAfterHeight = 100000;
+         */ 
+		pchMessageStart[0] = 0x54; // T
+		pchMessageStart[1] = 0x48; // H
+		pchMessageStart[2] = 0x41; // A
+		pchMessageStart[3] = 0x54; // T
+		nDefaultPort = 9766;
+		nPruneAfterHeight = 100000;
 
-        genesis = CreateGenesisBlock(1514999494, 25023712, 0x1e00ffff, 4, 5000 * COIN);
+		genesis = CreateGenesisBlock(1798146418, 15732896, 0x1e00ffff, 1, 50 * COIN);
 
-        consensus.hashGenesisBlock = genesis.GetX16RHash();
+		consensus.hashGenesisBlock = genesis.GetHash();
 
-        assert(consensus.hashGenesisBlock == uint256S("0000006b444bc2f2ffe627be9d9e7e7a0730000870ef6eb6da46c8eae389df90"));
-        assert(genesis.hashMerkleRoot == uint256S("28ff00a867739a352523808d301f504bc4547699398d70faf2266a8bae5f3516"));
+		assert(consensus.hashGenesisBlock == uint256S("000000df99e55c9a0d0ebaa24563b93da8596515e840cb211238e7855ac9ca0f"));
+		assert(genesis.hashMerkleRoot == uint256S("a31f3de93826f04f39de2594f4619c90c6620968e7baba5a77bb425c6c6a0c4e"));
+
+		
 
         vSeeds.emplace_back("seed-raven.bitactivate.com", false);
         vSeeds.emplace_back("seed-raven.ravencoin.com", false);
