@@ -1,0 +1,50 @@
+name: Build THAT Windows Binaries
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Cross-compile THAT for Windows (x86_64)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libtool autotools-dev automake pkg-config bsdmainutils curl git
+          sudo apt-get install -y g++-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix
+
+      - name: Build Depends for Windows (x86_64-w64-mingw32)
+        run: |
+          cd depends
+          make HOST=x86_64-w64-mingw32 -j$(nproc)
+
+      - name: Autogen & Configure THAT Core
+        run: |
+          ./autogen.sh
+          ./configure --prefix=$(pwd)/depends/x86_64-w64-mingw32 --disable-bench --disable-tests --enable-gui
+
+      - name: Compile THAT Executables
+        run: |
+          make -j$(nproc)
+
+      - name: Prepare Windows Release Package
+        run: |
+          mkdir -p release-win64
+          cp src/ravend.exe release-win64/thatd.exe 2>/dev/null || cp src/thatd.exe release-win64/thatd.exe 2>/dev/null || true
+          cp src/raven-cli.exe release-win64/that-cli.exe 2>/dev/null || cp src/that-cli.exe release-win64/that-cli.exe 2>/dev/null || true
+          cp src/qt/raven-qt.exe release-win64/that-qt.exe 2>/dev/null || cp src/qt/that-qt.exe release-win64/that-qt.exe 2>/dev/null || true
+          cd release-win64
+          zip -r ../THAT-v1.0.0-win64.zip ./*
+
+      - name: Upload Windows Binaries Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: THAT-v1.0.0-win64
+          path: THAT-v1.0.0-win64.zip
