@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-windows:
-    name: Cross-compile THAT for Windows (x86_64)
+    name: Cross-compile THAT Node & Wallet (x86_64)
     runs-on: ubuntu-22.04
 
     steps:
@@ -31,23 +31,21 @@ jobs:
           curl -fSL -A "Mozilla/5.0" -o depends/sources/boost_1_71_0.tar.bz2 "https://archives.boost.io/release/1.71.0/source/boost_1_71_0.tar.bz2" || \
           curl -fSL -A "Mozilla/5.0" -o depends/sources/boost_1_71_0.tar.bz2 "https://bitcoincore.org/depends-sources/boost_1_71_0.tar.bz2"
           
-          # qrencode 3.4.4 (fukuchi mirror fix)
-          curl -fSL -A "Mozilla/5.0" -o depends/sources/qrencode-3.4.4.tar.bz2 "https://bitcoincore.org/depends-sources/qrencode-3.4.4.tar.bz2" || true
-          
-          # Berkeley DB 4.8.30 (Oracle mirror fix)
+          # Berkeley DB 4.8.30
           curl -fSL -A "Mozilla/5.0" -o depends/sources/db-4.8.30.NC.tar.gz "https://bitcoincore.org/depends-sources/db-4.8.30.NC.tar.gz" || true
           
-          ls -la depends/sources/
+          # qrencode 3.4.4
+          curl -fSL -A "Mozilla/5.0" -o depends/sources/qrencode-3.4.4.tar.bz2 "https://bitcoincore.org/depends-sources/qrencode-3.4.4.tar.bz2" || true
 
-      - name: Build Depends for Windows (x86_64-w64-mingw32)
+      - name: Build Depends for Windows (Headless Node & Wallet Engine)
         run: |
           cd depends
-          make HOST=x86_64-w64-mingw32 FALLBACK_DOWNLOAD_PATH="https://bitcoincore.org/depends-sources" -j$(nproc)
+          make HOST=x86_64-w64-mingw32 NO_QT=1 FALLBACK_DOWNLOAD_PATH="https://bitcoincore.org/depends-sources" -j$(nproc)
 
       - name: Autogen & Configure THAT Core
         run: |
           ./autogen.sh
-          ./configure --prefix=$(pwd)/depends/x86_64-w64-mingw32 --disable-bench --disable-tests --enable-gui
+          ./configure --prefix=$(pwd)/depends/x86_64-w64-mingw32 --disable-bench --disable-tests --without-gui
 
       - name: Compile THAT Executables
         run: |
@@ -58,7 +56,6 @@ jobs:
           mkdir -p release-win64
           cp src/ravend.exe release-win64/thatd.exe 2>/dev/null || cp src/thatd.exe release-win64/thatd.exe 2>/dev/null || true
           cp src/raven-cli.exe release-win64/that-cli.exe 2>/dev/null || cp src/that-cli.exe release-win64/that-cli.exe 2>/dev/null || true
-          cp src/qt/raven-qt.exe release-win64/that-qt.exe 2>/dev/null || cp src/qt/that-qt.exe release-win64/that-qt.exe 2>/dev/null || true
           cd release-win64
           zip -r ../THAT-v1.0.0-win64.zip ./*
 
