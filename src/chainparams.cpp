@@ -174,19 +174,30 @@ public:
          * The characters are rarely used upper ASCII, not valid as UTF-8, and produce
          * a large 32-bit integer with any alignment.
          */ 
-		pchMessageStart[0] = 0x54; // T
-		pchMessageStart[1] = 0x48; // H
-		pchMessageStart[2] = 0x41; // A
-		pchMessageStart[3] = 0x54; // T
-		nDefaultPort = 9766;
-		nPruneAfterHeight = 100000;
+		         pchMessageStart[0] = 0x54; // T
+        pchMessageStart[1] = 0x48; // H
+        pchMessageStart[2] = 0x41; // A
+        pchMessageStart[3] = 0x54; // T
+        nDefaultPort = 9766;
+        nPruneAfterHeight = 100000;
 
-		genesis = CreateGenesisBlock(1798146418, 15732896, 0x1e00ffff, 1, 50 * COIN);
+        // Official THAT Genesis Block
+        const char* pszTimestamp = "Don't be scared - THAT Genesis 2026";
+        const CScript genesisOutputScript = CScript() << ParseHex("04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f") << OP_CHECKSIG;
 
-		consensus.hashGenesisBlock = genesis.GetHash();
-
-		assert(consensus.hashGenesisBlock == uint256S("000000df99e55c9a0d0ebaa24563b93da8596515e840cb211238e7855ac9ca0f"));
-		assert(genesis.hashMerkleRoot == uint256S("a31f3de93826f04f39de2594f4619c90c6620968e7baba5a77bb425c6c6a0c4e"));
+        genesis = CreateGenesisBlock(pszTimestamp, genesisOutputScript, 1798146418, 0, 0x1e00ffff, 1, 50 * COIN);
+        
+        arith_uint256 hashTarget = arith_uint256().SetCompact(genesis.nBits);
+        while (UintToArith256(genesis.GetHash()) > hashTarget) {
+            ++genesis.nNonce;
+        }
+        
+        consensus.hashGenesisBlock = genesis.GetHash();
+        std::cout << "THAT Genesis Block Found!" << std::endl;
+        std::cout << "Nonce: " << genesis.nNonce << std::endl;
+        std::cout << "Hash: " << consensus.hashGenesisBlock.ToString() << std::endl;
+        std::cout << "Merkle: " << genesis.hashMerkleRoot.ToString() << std::endl;
+ 
 
 		
 
