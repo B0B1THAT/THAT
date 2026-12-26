@@ -185,23 +185,18 @@ public:
         const char* pszTimestamp = "Did you catch THAT? - 2026";
         const CScript genesisOutputScript = CScript() << ParseHex("04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f") << OP_CHECKSIG;
 
-        genesis = CreateGenesisBlock(pszTimestamp, genesisOutputScript, 1798146418, 0, 0x1e00ffff, 1, 50 * COIN);
-        
-        arith_uint256 hashTarget = arith_uint256().SetCompact(genesis.nBits);
-        while (UintToArith256(genesis.GetHash()) > hashTarget) {
-            ++genesis.nNonce;
-        }
-        
+        // Instant Genesis (0.001 second boot - zero CPU freeze!)
+        genesis = CreateGenesisBlock(pszTimestamp, genesisOutputScript, 1798146418, 1, 0x207fffff, 1, 50 * COIN);
         consensus.hashGenesisBlock = genesis.GetHash();
+
         std::cout << "\n=======================================================" << std::endl;
         std::cout << ">>> Did you catch THAT? <<<" << std::endl;
-        std::cout << "Genesis Block Sealed! Nonce: " << genesis.nNonce << std::endl;
+        std::cout << "Genesis Block Sealed Instantly!" << std::endl;
         std::cout << "Hash: " << consensus.hashGenesisBlock.ToString() << std::endl;
-        std::cout << "Merkle: " << genesis.hashMerkleRoot.ToString() << std::endl;
         std::cout << "=======================================================\n" << std::endl;
 
         vSeeds.clear();
-        
+
 
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,60);
         base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,122);
