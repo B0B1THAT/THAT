@@ -174,7 +174,7 @@ public:
          * The characters are rarely used upper ASCII, not valid as UTF-8, and produce
          * a large 32-bit integer with any alignment.
          */ 
-		         pchMessageStart[0] = 0x54; // T
+        pchMessageStart[0] = 0x54; // T
         pchMessageStart[1] = 0x48; // H
         pchMessageStart[2] = 0x41; // A
         pchMessageStart[3] = 0x54; // T
@@ -182,7 +182,7 @@ public:
         nPruneAfterHeight = 100000;
 
         // Official THAT Genesis Block
-        const char* pszTimestamp = "Don't be scared - THAT Genesis 2026";
+        const char* pszTimestamp = "Did you catch THAT? - 2026";
         const CScript genesisOutputScript = CScript() << ParseHex("04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f") << OP_CHECKSIG;
 
         genesis = CreateGenesisBlock(pszTimestamp, genesisOutputScript, 1798146418, 0, 0x1e00ffff, 1, 50 * COIN);
@@ -193,17 +193,15 @@ public:
         }
         
         consensus.hashGenesisBlock = genesis.GetHash();
-        std::cout << "THAT Genesis Block Found!" << std::endl;
-        std::cout << "Nonce: " << genesis.nNonce << std::endl;
+        std::cout << "\n=======================================================" << std::endl;
+        std::cout << ">>> Did you catch THAT? <<<" << std::endl;
+        std::cout << "Genesis Block Sealed! Nonce: " << genesis.nNonce << std::endl;
         std::cout << "Hash: " << consensus.hashGenesisBlock.ToString() << std::endl;
         std::cout << "Merkle: " << genesis.hashMerkleRoot.ToString() << std::endl;
- 
+        std::cout << "=======================================================\n" << std::endl;
 
-		
-
-        vSeeds.emplace_back("seed-raven.bitactivate.com", false);
-        vSeeds.emplace_back("seed-raven.ravencoin.com", false);
-        vSeeds.emplace_back("seed-raven.ravencoin.org", false);
+        vSeeds.clear();
+        
 
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,60);
         base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,122);
