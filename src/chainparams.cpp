@@ -274,7 +274,7 @@ public:
         nMessagingActivationBlock = 1092672; // Messaging activated block height
         nRestrictedActivationBlock = 1092672; // Restricted activated block height
 
-        nKAAAWWWPOWActivationTime = 1588788000; // UTC: Wed May 06 2020 18:00:00
+        nKawpowActivationTime = 1798146420; // UTC: Wed May 06 2020 18:00:00
         nKAWPOWActivationTime = nKAAAWWWPOWActivationTime;
         /** RVN End **/
     }
